@@ -210,6 +210,16 @@ export default function App() {
     };
   }, []);
 
+  // La extensión de ITBX sale del perfil del propio asesor; si todavía no la
+  // registró (o su perfil no cargó), se usa la que trae el roster en Gestión
+  // Asesores, para que sus llamadas se vean igual.
+  const viewUser = useMemo(() => {
+    if (!currentUser || currentUser.extension) return currentUser;
+    const email = (currentUser.email || '').toLowerCase();
+    const ext = advisors.find((a) => (a.email || '').toLowerCase() === email)?.extension;
+    return ext ? { ...currentUser, extension: ext } : currentUser;
+  }, [currentUser, advisors]);
+
   const effectiveRole = useMemo(() => {
     if (!currentUser) return 'asesor';
     const isAdminEmail = (
@@ -583,7 +593,7 @@ export default function App() {
     switch (activeTab) {
       case 'dashboard':
         return isAsesor 
-          ? <DashboardAdviser transfers={filteredData} user={currentUser!} onNewTransfer={() => setActiveTab('new-transfer')} onViewHistory={() => setActiveTab('my-tasks')} />
+          ? <DashboardAdviser transfers={filteredData} user={viewUser!} onNewTransfer={() => setActiveTab('new-transfer')} onViewHistory={() => setActiveTab('my-tasks')} />
           : <DashboardAdmin transfers={filteredData} user={currentUser!} advisors={advisors} />;
 
       case 'new-transfer':
@@ -698,7 +708,7 @@ export default function App() {
 
 
       case 'profile':
-        return <Profile user={{ ...currentUser!, role: effectiveRole }} transfers={filteredData.filter(t => t.fromAdvisorEmail === currentUser!.email)} advisors={advisors} />;
+        return <Profile user={{ ...viewUser!, role: effectiveRole }} transfers={filteredData.filter(t => t.fromAdvisorEmail === currentUser!.email)} advisors={advisors} />;
 
       case 'user-management':
         return effectiveRole === 'admin' ? <UserManagement /> : null;
