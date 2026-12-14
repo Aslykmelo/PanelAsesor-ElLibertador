@@ -57,6 +57,17 @@ function endOfDayMs(dateKey: string): number {
 // después de que el día terminó (si se guardó a media jornada, está
 // incompleta y se vuelve a pedir). Solo el día de hoy usa CACHE_FRESH_MS.
 // Documentos viejos sin el campo `answered` se ignoran.
+// Firestore no admite nombres de campo vacíos ni con . / ~ * [ ] ` — se
+// descartan esas claves antes de guardar la caché (la respuesta de ITBX puede
+// traer extensiones en blanco).
+function cleanKeys(map: Record<string, number>): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(map)) {
+    if (k.trim() && !/[./~*\[\]`]/.test(k)) out[k] = v;
+  }
+  return out;
+}
+
 export async function getExtensionCallTotalsForDate(
   dateKey: string,
   maxAgeMs: number = CACHE_FRESH_MS
@@ -113,11 +124,16 @@ export async function getExtensionCallTotalsForDate(
     throw e;
   }
 
-  const totals: Record<string, number> = json.data ?? {};
-  const answered: Record<string, number> = json.answered ?? {};
-  await setDoc(ref, { data: totals, answered, fetchedAt: serverTimestamp() }).catch(() => {
-    // Si falla el guardado de la caché no es grave — el dato ya se obtuvo,
-    // simplemente el próximo asesor no se beneficia de la caché esta vez.
-  });
+  const totals = cleanKeys(json.data ?? {});
+  const answered = cleanKeys(json.answered ?? {});
+  // setDoc valida los datos de forma síncrona y puede lanzar antes de devolver
+  // la promesa, así que un .catch no basta: va en try/catch. Si falla el
+  // guardado de la caché no es grave — el dato ya se obtuvo, simplemente el
+  // próximo asesor no se beneficia de la caché esta vez.
+  try {
+    await setDoc(ref, { data: totals, answered, fetchedAt: serverTimestamp() });
+  } catch (e) {
+    console.warn('No se pudo guardar la caché de ITBX:', e);
+  }
   return { totals, answered };
 }

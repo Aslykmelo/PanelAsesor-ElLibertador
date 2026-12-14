@@ -92,6 +92,9 @@ export async function getOutgoingCallTotals(dateStr?: string): Promise<OutgoingC
   const totals: Record<string, number> = {};
   const answered: Record<string, number> = {};
   for (const row of data.data ?? []) {
+    // Filas sin extensión (llamadas sin "source"): no se pueden atribuir a nadie
+    // y una clave vacía rompe el guardado en Firestore.
+    if (!String(row.source ?? "").trim()) continue;
     const n = Number(row.total_calls) || 0;
     totals[row.source] = (totals[row.source] ?? 0) + n;
     if (row.status === "Contestada") {
