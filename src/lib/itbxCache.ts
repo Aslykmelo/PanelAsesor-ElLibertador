@@ -1,5 +1,5 @@
 import { db } from '@/firebase';
-import { doc, getDoc, setDoc, serverTimestamp, Timestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, serverTimestamp, Timestamp, DocumentSnapshot } from 'firebase/firestore';
 
 // ITBX pidió explícitamente evitar consultas frecuentes/repetitivas a su
 // API. En vez de que cada uno de los asesores dispare su propia consulta
@@ -62,10 +62,24 @@ export async function getExtensionCallTotalsForDate(
   maxAgeMs: number = CACHE_FRESH_MS
 ): Promise<ExtensionCallStats> {
   const ref = doc(db, 'itbx_cache', dateKey);
-  const snap = await getDoc(ref);
   const isToday = dateKey === todayKey();
 
-  if (snap.exists() && snap.data().answered) {
+  // La caché en Firestore es solo una ayuda para no repetir consultas. Si
+  // Firestore falla (cuota agotada, sin permisos, sin conexión) o tarda
+  // demasiado, NO se debe dejar al asesor sin llamadas: se sigue y se consulta
+  // ITBX directamente. Antes esta lectura iba sin protección y cualquier fallo
+  // de Firestore impedía que se llamara a la API.
+  let snap: DocumentSnapshot | null = null;
+  try {
+    snap = await Promise.race([
+      getDoc(ref),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout leyendo la caché de ITBX')), 6000)),
+    ]);
+  } catch (e) {
+    console.warn('Caché de ITBX no disponible, se consulta ITBX directamente:', e);
+  }
+
+  if (snap && snap.exists() && snap.data().answered) {
     const cached = snap.data();
     const fetchedAtMs = (cached.fetchedAt as Timestamp | undefined)?.toMillis();
     const usable = isToday
@@ -88,7 +102,7 @@ export async function getExtensionCallTotalsForDate(
     // Si ITBX falla pero hay un dato de hoy en la caché (aunque ya esté
     // vencido), es mejor mostrarlo que dejar al asesor sin nada. Se marca
     // como `stale` para que quien lo use sepa que debe reintentar.
-    if (isToday && snap.exists() && snap.data().answered) {
+    if (isToday && snap && snap.exists() && snap.data().answered) {
       const cached = snap.data();
       return {
         totals: (cached.data as Record<string, number>) ?? {},
