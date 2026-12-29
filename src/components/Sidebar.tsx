@@ -18,7 +18,8 @@ import {
   Building2,
   Phone,
   Activity,
-  Award
+  Award,
+  CalendarCheck
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -52,6 +53,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'dashboard', label: isAsesor ? 'Mi Gestión' : 'Tablero', icon: LayoutDashboard },
     { id: 'team-goals', label: 'Mi Equipo', icon: Users, role: ['asesor'] },
     { id: 'team-live', label: 'Mi Equipo en Vivo', icon: Activity, role: ['admin', 'supervisor'] },
+    { id: 'conectividad', label: 'Cumplimiento Asesor', icon: CalendarCheck, role: ['admin', 'supervisor'] },
     { id: 'executive-dashboard', label: 'Dashboard Ejecutivo', icon: TrendingUp, role: ['admin', 'supervisor'] },
     { id: 'new-transfer', label: 'Nueva Gestión', icon: PhoneForwarded },
     { id: 'my-tasks', label: 'Mis Gestiones', icon: ClipboardList },

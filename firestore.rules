@@ -130,6 +130,13 @@ service cloud.firestore {
       allow write: if isSuperAdmin();
     }
 
+    // Cumplimiento por asesor (CSV de Conectividad): lo sube un administrador y
+    // lo consultan supervisores y administradores; los asesores no lo ven.
+    match /conectividad/{docId} {
+      allow read: if isSupervisor();
+      allow write: if isAdmin();
+    }
+
     // 2. Logs de Acceso
     match /login_logs/{logId} {
       allow create: if isSignedIn();

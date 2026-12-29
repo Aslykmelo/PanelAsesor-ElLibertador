@@ -11,6 +11,7 @@ import { UserManagement } from './components/UserManagement';
 import { AdvisorManagement } from './components/AdvisorManagement';
 import { RecaudoTracking } from './components/RecaudoTracking';
 import { RecaudoAwards } from './components/RecaudoAwards';
+import { Conectividad } from './components/Conectividad';
 import { RedirectToNgso } from './components/RedirectToNgso';
 import { NgsoValidation } from './components/NgsoValidation';
 import { ExecutiveDashboard } from './components/ExecutiveDashboard';
@@ -691,6 +692,13 @@ export default function App() {
           return null;
         }
         return <TeamLive user={currentUser!} role={effectiveRole === 'admin' ? 'admin' : 'supervisor'} advisors={advisors} />;
+
+      case 'conectividad':
+        if (isAsesor) {
+          setActiveTab('dashboard');
+          return null;
+        }
+        return <Conectividad user={currentUser!} role={effectiveRole === 'admin' ? 'admin' : 'supervisor'} advisors={advisors} />;
 
       case 'executive-dashboard':
         if (isAsesor) {
