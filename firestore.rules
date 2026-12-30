@@ -25,6 +25,7 @@ service cloud.firestore {
     function isKnownSupervisorEmail(email) {
       return email == "sergio.llanos@segurosbolivar.com" ||
              email == "luis.mondragon@segurosbolivar.com" ||
+             email == "luis.gonzalez@segurosbolivar.com" || // Luis Alejandro González
              email == "yulieth.moreno@segurosbolivar.com" ||
              email == "ana.gutierrez@segurosbolivar.com" ||
              email == "mabel.elizabeth.andrade@segurosbolivar.com" ||

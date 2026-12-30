@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { logError } from '../logger';
 import { User, Advisor } from '../types';
+import { supervisorTeamKey } from '@/constants';
 import {
   Row,
   SIN_NOVEDADES,
@@ -311,8 +312,8 @@ export function Conectividad({ user, role, advisors }: { user: User; role: 'admi
   // Un supervisor entra viendo su equipo; puede quitar el filtro si quiere.
   useEffect(() => {
     if (teamApplied.current || role !== 'supervisor' || rows.length === 0 || advisors.length === 0) return;
-    const email = (user.email || '').toLowerCase();
-    const myNames = advisors.filter((a) => (a.supervisorEmail || '').toLowerCase() === email).map((a) => normalizeText(a.supervisor || ''));
+    const email = supervisorTeamKey(user.email);
+    const myNames = advisors.filter((a) => supervisorTeamKey(a.supervisorEmail) === email).map((a) => normalizeText(a.supervisor || ''));
     const firsts = new Set(myNames.map((n) => n.split(' ')[0]).filter(Boolean));
     const mine = Array.from<string>(new Set<string>(rows.map((r: Row) => r.supervisor))).filter((s) => s && firsts.has(normalizeText(s).split(' ')[0]));
     teamApplied.current = true;

@@ -153,6 +153,7 @@ export const signIn = async () => {
 
   const SUPERVISORS = [
     'luis.mondragon@segurosbolivar.com',
+    'luis.gonzalez@segurosbolivar.com',
     'yulieth.moreno@segurosbolivar.com',
     'ana.gutierrez@segurosbolivar.com',
     'mabel.elizabeth.andrade@segurosbolivar.com',

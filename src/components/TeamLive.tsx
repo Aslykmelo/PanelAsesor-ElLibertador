@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Activity, MessageSquare, PhoneCall, RefreshCcw, Users, CheckCircle2, BookOpen } from 'lucide-react';
 import { toast } from 'sonner';
 import { User, Advisor } from '../types';
+import { supervisorTeamKey } from '@/constants';
 import type { BitacoraDoc } from '@/components/MyBitacoras';
 
 // "Mi Equipo en Vivo": el supervisor (o un admin, eligiendo el equipo) ve el
@@ -55,7 +56,7 @@ function expectedFraction(isSaturday: boolean): number | null {
 function buildTeams(advisors: Advisor[]): { email: string; name: string }[] {
   const byEmail = new Map<string, string>();
   for (const a of advisors) {
-    const email = (a.supervisorEmail || '').toLowerCase();
+    const email = supervisorTeamKey(a.supervisorEmail);
     if (!email || a.active === false || a.role === 'supervisor' || a.role === 'admin') continue;
     const prev = byEmail.get(email);
     if (!prev || (a.supervisor || '').length < prev.length) byEmail.set(email, a.supervisor || email);
@@ -169,7 +170,7 @@ function ProgressCell({ current, goal, expected }: { current: number | null; goa
 }
 
 export function TeamLive({ user, role, advisors }: { user: User; role: 'admin' | 'supervisor'; advisors: Advisor[] }) {
-  const myEmail = (user.email || '').toLowerCase();
+  const myEmail = supervisorTeamKey(user.email);
   const teams = useMemo(() => buildTeams(advisors), [advisors]);
   const ownsTeam = teams.some((s) => s.email === myEmail);
   // El supervisor ve solo su equipo; el admin elige cuál (por defecto el
@@ -205,7 +206,7 @@ export function TeamLive({ user, role, advisors }: { user: User; role: 'admin' |
   const members: Member[] = useMemo(() => {
     const userByEmail = new Map<string, UserDoc>(users.filter((u) => u.email).map((u) => [u.email!.toLowerCase(), u]));
     return advisors
-      .filter((a) => (a.supervisorEmail || '').toLowerCase() === teamEmail && a.active !== false && a.role !== 'supervisor' && a.role !== 'admin' && a.email)
+      .filter((a) => supervisorTeamKey(a.supervisorEmail) === teamEmail && a.active !== false && a.role !== 'supervisor' && a.role !== 'admin' && a.email)
       .map((a) => {
         const email = a.email.toLowerCase();
         return { email, name: a.name, cartera: a.cartera || '', extension: a.extension || userByEmail.get(email)?.extension || null };

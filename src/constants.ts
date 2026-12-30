@@ -35,6 +35,19 @@ export const CONTROLLER_EMAILS = [
 // suyas. Debe coincidir con isBitacoraUploader() en firestore.rules.
 export const BITACORA_UPLOADER_EMAILS = ['asly.camelo@segurosbolivar.com'];
 
+// Supervisores que entran con un correo distinto al que figura en el directorio
+// de asesores: ambos son la misma persona y el mismo equipo. El de la izquierda
+// es con el que inicia sesión. Debe coincidir con isKnownSupervisorEmail() en
+// firestore.rules.
+export const SUPERVISOR_EMAIL_ALIASES: Record<string, string> = {
+  'luis.gonzalez@segurosbolivar.com': 'luis.mondragon@segurosbolivar.com',
+};
+
+export function supervisorTeamKey(email: string | undefined): string {
+  const e = (email || '').toLowerCase().trim();
+  return SUPERVISOR_EMAIL_ALIASES[e] ?? e;
+}
+
 export interface Advisor {
   nombre: string;
   correo: string;

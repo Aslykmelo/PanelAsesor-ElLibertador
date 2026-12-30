@@ -34,6 +34,7 @@ const SATURDAY_GOALS: Record<Area, Goal> = {
 
 const AREA_BY_SUPERVISOR: Record<string, Area> = {
   'luis.mondragon@segurosbolivar.com': 'prejuridico',
+  'luis.gonzalez@segurosbolivar.com': 'prejuridico',
   'ana.gutierrez@segurosbolivar.com': 'prejuridico',
   'yulieth.moreno@segurosbolivar.com': 'prejuridico',
   'lizeth.osma@segurosbolivar.com': 'cuotas',
