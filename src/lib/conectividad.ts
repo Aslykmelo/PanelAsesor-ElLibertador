@@ -5,6 +5,7 @@
 //   % Conversaciones = conversaciones cerradas / mínimo de conversaciones
 // con las mismas reglas de novedades y la misma comparación contra el mes
 // anterior. Si esas reglas cambian allá, hay que cambiarlas aquí.
+import { NameCandidate, matchAuthor } from './bitacoraParse';
 
 // Una fila = un asesor en un día. Los textos van como índices de `s` para que
 // guardar un mes completo ocupe poco.
@@ -49,6 +50,45 @@ function toNumber(value: string | undefined): number {
   if (/^-?\d+,\d+$/.test(v)) v = v.replace(',', '.');
   const n = Number(v.replace(/[^\d.-]/g, ''));
   return Number.isFinite(n) ? n : 0;
+}
+
+// ---------- Supervisor según el panel ----------
+
+export type PanelAdvisor = { name: string; email: string; nombreBitacoras?: string; supervisor?: string; supervisorEmail?: string };
+
+// El supervisor de cada asesor lo manda "Gestión Asesores": el CSV trae la
+// columna vacía muchos días o con el equipo anterior. Se cruza por nombre; quien
+// no esté en el panel conserva lo que diga el CSV.
+export function applyPanelSupervisors(rows: Row[], advisors: PanelAdvisor[]): Row[] {
+  if (!advisors.length) return rows;
+  // Un nombre por supervisor (el más corto), por si aparece escrito de dos formas.
+  const names = new Map<string, string>();
+  for (const a of advisors) {
+    const email = (a.supervisorEmail || '').toLowerCase();
+    if (!email || !a.supervisor) continue;
+    const prev = names.get(email);
+    if (!prev || a.supervisor.length < prev.length) names.set(email, a.supervisor);
+  }
+  const candidates: NameCandidate[] = [];
+  const teamByEmail = new Map<string, string>();
+  for (const a of advisors) {
+    const team = names.get((a.supervisorEmail || '').toLowerCase());
+    const email = (a.email || '').toLowerCase();
+    if (!team || !email) continue;
+    teamByEmail.set(email, team);
+    candidates.push({ name: a.name, email });
+    if (a.nombreBitacoras) candidates.push({ name: a.nombreBitacoras, email });
+  }
+  const found = new Map<string, string | null>();
+  return rows.map((r) => {
+    let team = found.get(r.asesor);
+    if (team === undefined) {
+      const m = matchAuthor(r.asesor, candidates);
+      team = m.kind === 'match' ? (teamByEmail.get(m.email) ?? null) : null;
+      found.set(r.asesor, team);
+    }
+    return team && team !== r.supervisor ? { ...r, supervisor: team } : r;
+  });
 }
 
 // ---------- Lectura del CSV ----------

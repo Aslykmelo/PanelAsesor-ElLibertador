@@ -9,6 +9,7 @@ import {
   Row,
   SIN_NOVEDADES,
   aggregateByAsesor,
+  applyPanelSupervisors,
   AsesorTotal,
   computeKpis,
   expandMonth,
@@ -238,7 +239,7 @@ export function Conectividad({ user, role, advisors }: { user: User; role: 'admi
   const [reload, setReload] = useState(0);
   const [desde, setDesde] = useState('');
   const [hasta, setHasta] = useState('');
-  const [rows, setRows] = useState<Row[]>([]);
+  const [csvRows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(false);
   const [filters, setFilters] = useState<Filters>({ sucursal: [], asesor: [], supervisor: [], cartera: [] });
   const [tab, setTab] = useState<'dias' | 'delta'>('dias');
@@ -303,6 +304,9 @@ export function Conectividad({ user, role, advisors }: { user: User; role: 'admi
       cancelled = true;
     };
   }, [meta, desde, hasta]);
+
+  // El supervisor de cada asesor es el de Gestión Asesores, no el del CSV.
+  const rows: Row[] = useMemo(() => applyPanelSupervisors(csvRows, advisors), [csvRows, advisors]);
 
   // Un supervisor entra viendo su equipo; puede quitar el filtro si quiere.
   useEffect(() => {
